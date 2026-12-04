@@ -272,7 +272,7 @@
                             <p id="fotoStatusText" class="text-xs font-medium text-slate-500">Klik "Buka Kamera" atau
                                 upload foto</p>
                         </div>
-                        <video id="cameraVideo" autoplay playsinline
+                        <video id="cameraVideo" autoplay muted playsinline
                             class="hidden w-full h-full object-cover bg-black"></video>
                         <img id="fotoPreview" class="hidden w-full h-full object-cover" alt="Preview Bukti">
                         <canvas id="cameraCanvas" class="hidden"></canvas>
@@ -648,16 +648,27 @@
 
         async function openCamera() {
             try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                try {
+                    cameraStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' } },
+                        audio: false
+                    });
+                } catch (_) {
+                    cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                }
+
                 const video = document.getElementById('cameraVideo');
                 video.srcObject = cameraStream;
+                video.setAttribute('playsinline', true);
+                video.muted = true;
                 video.classList.remove('hidden');
                 document.getElementById('fotoPreview').classList.add('hidden');
                 document.getElementById('cameraPlaceholder').classList.add('hidden');
                 document.getElementById('cameraControls').classList.remove('hidden');
+                await video.play();
                 lucide.createIcons();
             } catch (err) {
-                alert('Tidak dapat mengakses kamera: ' + err.message);
+                alert('Tidak dapat mengakses kamera: ' + err.message + '. Pastikan izin kamera di browser sudah diaktifkan.');
             }
         }
 
