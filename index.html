@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixerplone — Dashboard Piket Kelas Exerplone | SMKN 1 Tanah Grogot</title>
+    <link rel="icon" type="image/png"
+        href="assets/logo-kelas.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Proteksi Halaman: Wajib Login Terlebih Dahulu
+        (function () {
+            try {
+                const raw = localStorage.getItem('piket_user');
+                const user = raw ? JSON.parse(raw) : null;
+                if (!user || !user.role || !user.name) {
+                    window.location.replace('login.html');
+                }
+            } catch (e) {
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(150deg, #eff6ff 0%, #dbeafe 55%, #e0f2fe 100%);
+        }
+
+        body.theme-guru {
+            background: linear-gradient(150deg, #ecfdf5 0%, #d1fae5 55%, #ccfbf1 100%);
+        }
+
+        body.theme-admin {
+            background: linear-gradient(150deg, #eef2ff 0%, #e0e7ff 55%, #ede9fe 100%);
+        }
+
+        /* Tema Guru: Container, Banner & Aksen Emerald/Mint */
+        body.theme-guru .hero-banner {
+            background: linear-gradient(to right, #10b981, #14b8a6, #06b6d4) !important;
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.25) !important;
+        }
+        body.theme-guru #kegiatanTableSection {
+            background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 55%, #d1fae5 100%) !important;
+            border-color: #a7f3d0 !important;
+        }
+        body.theme-guru .text-blue-600,
+        body.theme-guru .text-blue-700 {
+            color: #059669 !important;
+        }
+        body.theme-guru .bg-blue-50,
+        body.theme-guru .bg-blue-50\/80,
+        body.theme-guru .bg-blue-50\/60 {
+            background-color: #ecfdf5 !important;
+        }
+        body.theme-guru .border-blue-100,
+        body.theme-guru .border-blue-200 {
+            border-color: #a7f3d0 !important;
+        }
+
+        /* Tema Admin: Container, Banner & Aksen Indigo */
+        body.theme-admin .hero-banner {
+            background: linear-gradient(to right, #6366f1, #8b5cf6, #3b82f6) !important;
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.25) !important;
+        }
+        body.theme-admin #kegiatanTableSection {
+            background: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%) !important;
+            border-color: #c7d2fe !important;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatEmoji {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(6deg); }
+        }
+
+        .floating-emoji {
+            position: fixed;
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.22;
+            z-index: 0;
+            animation: floatEmoji 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-800 antialiased flex flex-col relative overflow-x-hidden">
+
+    <!-- Subtle Floating Emoticons -->
+    <div class="floating-emoji text-4xl top-20 left-6" style="animation-delay: 0s;">🧹</div>
+    <div class="floating-emoji text-3xl bottom-16 right-8" style="animation-delay: 1.5s;">✨</div>
+    <div class="floating-emoji text-3xl top-1/2 right-6" style="animation-delay: 2.8s;">🪣</div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-xl flex items-center gap-2.5 animate-fade-up">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">Berhasil!</span>
+    </div>
+
+    <!-- Navbar -->
+    <header class="bg-white/85 backdrop-blur-md border-b border-blue-100 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="assets/logo-sekolah.jpg"
+                    alt="Logo Sekolah" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-blue-100">
+                <img src="assets/logo-kelas.png"
+                    alt="Logo Exerplone"
+                    class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-blue-100">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 style="font-family: 'Outfit', sans-serif;" class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 bg-clip-text text-transparent drop-shadow-sm leading-tight">Pixerplone<span class="text-cyan-500">.</span></h1>
+                        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-bold tracking-wider uppercase">RPL</span>
+                    </div>
+                    <div class="w-10 h-0.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 my-0.5"></div>
+                    <p class="text-[11px] text-slate-500">SMKN 1 Tanah Grogot • Exerplone</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50/80 border border-blue-100 text-xs font-mono text-blue-700">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-500"></i>
+                    <span id="liveClockNav">--:--:--</span>
+                </div>
+                <div
+                    class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-xs">
+                    <span id="navRoleBadge" class="font-bold text-blue-600 uppercase">SISWA</span>
+                    <span class="text-slate-300">|</span>
+                    <span id="navUserName" class="font-medium text-slate-700">-</span>
+                </div>
+                <button onclick="logout()"
+                    class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6 relative z-10 animate-fade-up">
+
+        <!-- Welcome Banner (Vibrant Baby Blue Gradient) -->
+        <section class="hero-banner relative overflow-hidden bg-gradient-to-r from-blue-500 via-sky-500 to-cyan-400 rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-300/40 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="relative z-10">
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                    <span id="dashboardTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold border border-white/30">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                        Dashboard Siswa
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white text-[11px] font-medium">
+                        <i data-lucide="calendar" class="w-3 h-3"></i>
+                        <span id="todayDateText">Hari Ini</span>
+                    </span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    Halo, <span id="welcomeName">Pengguna</span>! 👋
+                </h2>
+                <p id="welcomeSubtitle" class="text-xs sm:text-sm text-blue-50 mt-1.5 max-w-xl">
+                    Yuk jaga kebersihan kelas Exerplone! Pilih tugas piketmu, ambil foto bukti, dan kirim laporan hari ini.
+                </p>
+            </div>
+            <button onclick="loadDashboardData()" class="relative z-10 px-4 py-2.5 rounded-2xl bg-white text-blue-600 hover:bg-blue-50 text-xs font-bold shadow-md flex items-center gap-2 self-start sm:self-center transition active:scale-95">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Refresh Data</span>
+            </button>
+        </section>
+
+        <!-- FORM LAPOR PIKET (Khusus Siswa & Admin) -->
+        <section id="laporSection" class="bg-gradient-to-br from-white via-blue-50/40 to-sky-50/70 backdrop-blur-md border border-blue-200/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-200/30">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-blue-50">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    </span>
+                    Laporkan Kegiatan Piket
+                </h3>
+                <span class="text-[11px] font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 w-fit">
+                    ⚡ Pilih cepat atau isi manual
+                </span>
+            </div>
+
+            <!-- Quick-Pick Task Chips -->
+            <div class="mb-5">
+                <p class="text-[11px] font-semibold text-slate-500 mb-2">Pilihan Cepat Tugas Populer:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="quickSelectTugas('Menyapu Lantai Kelas')" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-500 hover:text-white text-blue-700 text-xs font-medium border border-blue-100 transition">🧹 Sapu Lantai</button>
+                    <button type="button" onclick="quickSelectTugas('Mengepel Lantai Kelas')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-500 hover:text-white text-sky-700 text-xs font-medium border border-sky-100 transition">🪣 Pel Lantai</button>
+                    <button type="button" onclick="quickSelectTugas('Menghapus Papan Tulis')" class="px-3 py-1.5 rounded-full bg-cyan-50 hover:bg-cyan-500 hover:text-white text-cyan-700 text-xs font-medium border border-cyan-100 transition">🧽 Hapus Papan</button>
+                    <button type="button" onclick="quickSelectTugas('Membuang Sampah Kelas')" class="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-500 hover:text-white text-teal-700 text-xs font-medium border border-teal-100 transition">🗑️ Buang Sampah</button>
+                    <button type="button" onclick="quickSelectTugas('Merapikan Meja & Kursi')" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-500 hover:text-white text-indigo-700 text-xs font-medium border border-indigo-100 transition">🪑 Rapikan Meja</button>
+                </div>
+            </div>
+            <form onsubmit="submitKegiatan(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Kolom Kiri: Input Tugas & Catatan -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div>
+                        <label for="inputTugas" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Tugas
+                            Kebersihan</label>
+                        <select id="inputTugas" required
+                            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none cursor-pointer">
+                            <option value="">-- Pilih tugas kebersihan --</option>
+                            <option value="Menyapu Lantai Kelas">1. Menyapu Lantai Kelas</option>
+                            <option value="Mengepel Lantai Kelas">2. Mengepel Lantai Kelas</option>
+                            <option value="Menghapus Papan Tulis">3. Menghapus Papan Tulis</option>
+                            <option value="Membuang Sampah Kelas">4. Membuang Sampah Kelas</option>
+                            <option value="Merapikan Meja & Kursi">5. Merapikan Meja & Kursi</option>
+                            <option value="Membersihkan Kaca Jendela">6. Membersihkan Kaca Jendela</option>
+                            <option value="Mengelap Meja Guru">7. Mengelap Meja Guru</option>
+                            <option value="Membersihkan Teras / Lorong Depan">8. Membersihkan Teras / Lorong Depan
+                            </option>
+                            <option value="Menyiram Tanaman Depan Kelas">9. Menyiram Tanaman Depan Kelas</option>
+                            <option value="Merapikan Lemari & Alat Kebersihan">10. Merapikan Lemari & Alat Kebersihan
+                            </option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="inputCatatan" class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan
+                            Kegiatan</label>
+                        <textarea id="inputCatatan" rows="3" required
+                            placeholder="Tuliskan detail pekerjaan piket yang sudah selesai..."
+                            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Upload File Foto
+                            (Opsional)</label>
+                        <input type="file" id="inputFotoFile" accept="image/*" onchange="previewUploadedFile(event)"
+                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-600 hover:file:bg-blue-100 cursor-pointer border border-slate-200 rounded-xl">
+                    </div>
+                    <button type="submit" id="btnSubmitKegiatan"
+                        class="w-full py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-sm">
+                        Kirim Laporan Piket
+                    </button>
+                </div>
+
+                <!-- Kolom Kanan: Kotak Kamera & Preview Foto -->
+                <div class="lg:col-span-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-600">Kotak Kamera & Preview Bukti</label>
+                        <button type="button" onclick="openCamera()"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                            <span>Buka Kamera</span>
+                        </button>
+                    </div>
+
+                    <!-- Kotak Kamera / Preview -->
+                    <div
+                        class="w-full h-80 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 flex flex-col items-center justify-center overflow-hidden relative">
+                        <div id="cameraPlaceholder" class="text-center p-4 space-y-2">
+                            <div
+                                class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+                                <i data-lucide="camera" class="w-6 h-6"></i>
+                            </div>
+                            <p id="fotoStatusText" class="text-xs font-medium text-slate-500">Klik "Buka Kamera" atau
+                                upload foto</p>
+                        </div>
+                        <video id="cameraVideo" autoplay playsinline
+                            class="hidden w-full h-full object-cover bg-black"></video>
+                        <img id="fotoPreview" class="hidden w-full h-full object-cover" alt="Preview Bukti">
+                        <canvas id="cameraCanvas" class="hidden"></canvas>
+                    </div>
+
+                    <!-- Tombol Kontrol Kamera -->
+                    <div id="cameraControls" class="hidden flex items-center justify-end gap-2">
+                        <button type="button" onclick="closeCamera()"
+                            class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
+                            Tutup Kamera
+                        </button>
+                        <button type="button" onclick="capturePhoto()"
+                            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="aperture" class="w-4 h-4"></i>
+                            <span>Ambil Foto</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- PANEL KHUSUS ADMIN: Statistik & Kelola Data Master -->
+        <section id="adminSection" class="hidden space-y-6">
+            <!-- Statistik Sistem -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl p-4 shadow-sm">
+                    <p class="text-xs text-slate-500 font-medium">Total Siswa</p>
+                    <p id="adminStatSiswa" class="text-2xl font-extrabold text-indigo-600 mt-1">-</p>
+                </div>
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl p-4 shadow-sm">
+                    <p class="text-xs text-slate-500 font-medium">Total Guru</p>
+                    <p id="adminStatGuru" class="text-2xl font-extrabold text-emerald-600 mt-1">-</p>
+                </div>
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl p-4 shadow-sm">
+                    <p class="text-xs text-slate-500 font-medium">Total Laporan</p>
+                    <p id="adminStatKegiatan" class="text-2xl font-extrabold text-amber-600 mt-1">-</p>
+                </div>
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl p-4 shadow-sm">
+                    <p class="text-xs text-slate-500 font-medium">Administrator</p>
+                    <p id="adminStatAdmin" class="text-2xl font-extrabold text-purple-600 mt-1">-</p>
+                </div>
+            </div>
+
+            <!-- Form Tambah Siswa & Guru -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Tambah Siswa -->
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i>
+                        Tambah Akun Siswa Baru
+                    </h3>
+                    <form onsubmit="addSiswaAdmin(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="text" id="adminSiswaNis" required placeholder="NIS (misal: 1011)" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminSiswaNama" required placeholder="Nama Lengkap" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                        </div>
+                        <div class="flex gap-3">
+                            <input type="email" id="adminSiswaEmail" required placeholder="Email (misal: budi@piket.com)" class="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Tambah Siswa</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tambah Guru -->
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl p-6 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="briefcase" class="w-4 h-4 text-indigo-600"></i>
+                        Tambah Akun Guru Baru
+                    </h3>
+                    <form onsubmit="addGuruAdmin(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="text" id="adminGuruNip" required placeholder="NIP" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminGuruNama" required placeholder="Nama Guru" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="text" id="adminGuruJabatan" required placeholder="Jabatan (misal: Wali Kelas)" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <div class="flex gap-2">
+                                <input type="email" id="adminGuruEmail" required placeholder="Email Guru" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">Tambah</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Daftar Akun Siswa & Guru (Hapus Akun) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-indigo-50 flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Kelola Akun Siswa</h3>
+                    </div>
+                    <div class="overflow-x-auto max-h-64">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <tbody id="adminSiswaList" class="divide-y divide-indigo-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 border border-indigo-100 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-indigo-50 flex items-center justify-between">
+                        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Kelola Akun Guru</h3>
+                    </div>
+                    <div class="overflow-x-auto max-h-64">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <tbody id="adminGuruList" class="divide-y divide-indigo-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTAINER VERIFIKASI & CATATAN GURU (Khusus Guru & Admin) -->
+        <section id="guruVerifikasiSection" class="hidden bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/60 backdrop-blur-md border border-emerald-200/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-200/25">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-5 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                </span>
+                Panel Verifikasi & Catatan Guru
+            </h3>
+            <form onsubmit="submitVerifikasiGuru(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <div class="md:col-span-4">
+                    <label for="verifikasiSelectId" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Laporan Siswa</label>
+                    <select id="verifikasiSelectId" required onchange="previewSelectedVerifikasiFoto(this.value)"
+                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-emerald-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none cursor-pointer">
+                        <option value="">-- Pilih laporan piket --</option>
+                    </select>
+                </div>
+                <div class="md:col-span-3">
+                    <label for="verifikasiStatus" class="block text-xs font-semibold text-slate-600 mb-1.5">Keputusan Verifikasi</label>
+                    <select id="verifikasiStatus" required
+                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-emerald-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none cursor-pointer">
+                        <option value="Terverifikasi Bersih">✓ Terverifikasi Bersih</option>
+                        <option value="Perlu Diperbaiki">⚠ Perlu Diperbaiki</option>
+                    </select>
+                </div>
+                <div class="md:col-span-3">
+                    <label for="inputCatatanGuru" class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan Guru</label>
+                    <input type="text" id="inputCatatanGuru" placeholder="Contoh: Sudah rapi / Sapu ulang sudut..."
+                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-emerald-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none">
+                </div>
+                <div class="md:col-span-2">
+                    <button type="submit" id="btnSubmitVerifikasi"
+                        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm">
+                        Simpan
+                    </button>
+                </div>
+            </form>
+
+            <!-- Preview Foto Laporan yang Dipilih -->
+            <div id="verifikasiFotoBox" class="hidden mt-4 p-4 rounded-2xl bg-white/80 border border-emerald-100 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                <img id="verifikasiFotoImg" src="" alt="Bukti Foto Piket" class="w-full sm:w-64 h-56 object-cover rounded-xl border border-emerald-200 shadow-sm">
+                <div class="text-xs text-slate-600">
+                    <p class="font-bold text-slate-800">Bukti Foto Siswa</p>
+                    <p id="verifikasiFotoNote" class="text-slate-500 mt-0.5">-</p>
+                    <a id="verifikasiFotoLink" href="#" target="_blank" class="inline-block mt-1.5 text-emerald-600 hover:underline font-semibold">Buka ukuran penuh ↗</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABEL LAPORAN KEGIATAN (Semua Peran; Siswa hanya melihat status, Guru/Admin bisa verifikasi) -->
+        <section id="kegiatanTableSection"
+            class="bg-gradient-to-br from-white via-sky-50/30 to-cyan-50/50 backdrop-blur-sm border border-sky-200/70 rounded-2xl shadow-lg shadow-blue-200/25 overflow-hidden">
+            <div class="p-5 border-b border-blue-50 flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800">Laporan Kegiatan Piket</h3>
+                    <p class="text-xs text-slate-400">Daftar laporan kebersihan kelas Exerplone</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-600">
+                    <thead class="bg-blue-50/60 text-xs text-slate-500 uppercase">
+                        <tr>
+                            <th class="py-3 px-4">Siswa</th>
+                            <th class="py-3 px-4">Waktu</th>
+                            <th class="py-3 px-4">Tugas</th>
+                            <th class="py-3 px-4">Catatan Siswa</th>
+                            <th class="py-3 px-4">Catatan Guru</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4">Verifikasi Guru</th>
+                            <th class="py-3 px-4">Foto</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kegiatanBody" class="divide-y divide-blue-50">
+                        <tr>
+                            <td colspan="6" class="p-6 text-center text-slate-400">Memuat data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // 1. Cek Sesi Login (Protected Route)
+        const rawUser = localStorage.getItem('piket_user');
+        if (!rawUser) {
+            window.location.href = 'login.html';
+        }
+        const currentUser = JSON.parse(rawUser || '{}');
+
+        // 2. Terapkan Tema & Hak Akses Peran
+        function initRoleUI() {
+            document.getElementById('navRoleBadge').textContent = (currentUser.role || 'siswa').toUpperCase();
+            document.getElementById('navUserName').textContent = currentUser.name || 'Pengguna';
+            document.getElementById('welcomeName').textContent = currentUser.name || 'Pengguna';
+
+            if (currentUser.role === 'guru') {
+                document.body.classList.add('theme-guru');
+                document.getElementById('dashboardTag').innerHTML = '<i data-lucide="briefcase" class="w-3 h-3"></i> Dashboard Guru Pembina';
+                document.getElementById('welcomeSubtitle').textContent = 'Pantau dan verifikasi laporan piket kelas Exerplone.';
+                document.getElementById('laporSection').classList.add('hidden');
+                document.getElementById('guruVerifikasiSection').classList.remove('hidden');
+                document.getElementById('kegiatanTableSection').classList.remove('hidden');
+            } else if (currentUser.role === 'admin') {
+                document.body.classList.add('theme-admin');
+                document.getElementById('dashboardTag').innerHTML = '<i data-lucide="shield-check" class="w-3 h-3"></i> Dashboard Administrator';
+                document.getElementById('welcomeSubtitle').textContent = 'Kelola akun siswa, guru, statistik sistem, dan laporan piket.';
+                document.getElementById('laporSection').classList.add('hidden');
+                document.getElementById('adminSection').classList.remove('hidden');
+                document.getElementById('kegiatanTableSection').classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function logout() {
+            localStorage.removeItem('piket_user');
+            window.location.href = 'login.html';
+        }
+
+        // 3. Muat Data dari Supabase
+        async function loadDashboardData() {
+            try {
+                const [siswaRes, guruRes, kegiatanRes, adminRes] = await Promise.all([
+                    supabaseClient.from('siswa').select('id, NIS, nama, email').order('id'),
+                    supabaseClient.from('guru').select('id, nama_guru, jabatan, email').order('id'),
+                    supabaseClient.from('kegiatan').select('*').order('id', { ascending: false }),
+                    supabaseClient.from('admin').select('id')
+                ]);
+
+                const siswa = siswaRes.data || [];
+                const guru = guruRes.data || [];
+                const kegiatan = kegiatanRes.data || [];
+                const admin = adminRes.data || [];
+
+                allKegiatanItems = kegiatan;
+                if (currentUser.role === 'admin') {
+                    document.getElementById('adminStatSiswa').textContent = siswa.length;
+                    document.getElementById('adminStatGuru').textContent = guru.length;
+                    document.getElementById('adminStatKegiatan').textContent = kegiatan.length;
+                    document.getElementById('adminStatAdmin').textContent = admin.length;
+                    renderAdminAccountLists(siswa, guru);
+                }
+                populateVerifikasiDropdown(kegiatan);
+                renderKegiatan(kegiatan);
+            } catch (err) {
+                console.error('Gagal memuat dashboard:', err.message);
+            }
+        }
+
+        let allKegiatanItems = [];
+
+        function filterKegiatan(query) {
+            const q = query.toLowerCase();
+            const filtered = allKegiatanItems.filter(k =>
+                (k.nama_siswa && k.nama_siswa.toLowerCase().includes(q)) ||
+                (k.pilih_tugas && k.pilih_tugas.toLowerCase().includes(q)) ||
+                (k.status && k.status.toLowerCase().includes(q))
+            );
+            renderKegiatan(filtered);
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = msg;
+            box.classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => box.classList.add('hidden'), 3000);
+        }
+
+        function renderKegiatan(items) {
+            const tbody = document.getElementById('kegiatanBody');
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada laporan kegiatan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = items.map(k => {
+                const tgl = k.created_at ? new Date(k.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+                const jam = k.created_at ? new Date(k.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(/\./g, ':') : '';
+                return `
+                <tr class="hover:bg-blue-50/40">
+                    <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-800">${k.nama_siswa || '-'}</div>
+                        <div class="text-[11px] text-slate-400">NIS: ${k.nis || '-'}</div>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-500">
+                        <div class="font-medium text-slate-700">${tgl}</div>
+                        <div class="text-[11px] text-slate-400">${jam}</div>
+                    </td>
+                    <td class="py-3 px-4 font-medium">${k.pilih_tugas || '-'}</td>
+                    <td class="py-3 px-4 text-xs text-slate-500">${k.catatan || '-'}</td>
+                    <td class="py-3 px-4 text-xs font-medium ${k.catatan_guru ? 'text-emerald-700' : 'text-slate-400'}">${k.catatan_guru || '-'}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${k.verifikasi_guru ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                            ${k.status || 'Menunggu'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        ${k.verifikasi_guru
+                    ? `<div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs text-emerald-600 font-semibold">✓ Terverifikasi</div>
+                            ${k.catatan_guru && k.catatan_guru.includes('Oleh: ') ? `<div class="text-[11px] text-slate-500">${k.catatan_guru.split('Oleh: ')[1].replace(')', '')}</div>` : ''}
+                        </div>
+                        ${(currentUser.role === 'guru' || currentUser.role === 'admin') ? `<button onclick="setPerluDiperbaiki(${k.id})" title="Ubah ke Perlu Diperbaiki" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-medium whitespace-nowrap transition">Perbaiki</button>` : ''}
+                       </div>`
+                    : (currentUser.role === 'guru' || currentUser.role === 'admin'
+                        ? `<button onclick="verifikasiKegiatan(${k.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">Verifikasi</button>`
+                        : '<span class="text-xs text-amber-600">Menunggu Guru</span>')
+                }
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                        ${k.foto
+                    ? `<a href="${k.foto}" target="_blank" class="text-xs text-blue-600 hover:underline font-medium">Lihat Foto ↗</a>`
+                    : '<span class="text-xs text-slate-400">-</span>'
+                }
+                        ${currentUser.role === 'admin' ? `<button onclick="deleteKegiatanAdmin(${k.id})" class="ml-auto px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold">Hapus</button>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        function renderSiswa(items) {
+            document.getElementById('siswaBody').innerHTML = items.map(s => `
+                <tr class="hover:bg-blue-50/40">
+                    <td class="py-2.5 px-4 font-mono">${s.NIS || '-'}</td>
+                    <td class="py-2.5 px-4 font-medium text-slate-800">${s.nama || '-'}</td>
+                    <td class="py-2.5 px-4 text-slate-500">${s.email || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderGuru(items) {
+            document.getElementById('guruBody').innerHTML = items.map(g => `
+                <tr class="hover:bg-blue-50/40">
+                    <td class="py-2.5 px-4 font-medium text-slate-800">${g.nama_guru || '-'}</td>
+                    <td class="py-2.5 px-4 text-slate-500">${g.jabatan || '-'}</td>
+                    <td class="py-2.5 px-4 text-slate-500">${g.email || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        let selectedPhotoBlob = null;
+        let cameraStream = null;
+
+        function previewUploadedFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            closeCamera();
+            selectedPhotoBlob = file;
+            const preview = document.getElementById('fotoPreview');
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+            document.getElementById('cameraPlaceholder').classList.add('hidden');
+        }
+
+        async function openCamera() {
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = cameraStream;
+                video.classList.remove('hidden');
+                document.getElementById('fotoPreview').classList.add('hidden');
+                document.getElementById('cameraPlaceholder').classList.add('hidden');
+                document.getElementById('cameraControls').classList.remove('hidden');
+                lucide.createIcons();
+            } catch (err) {
+                alert('Tidak dapat mengakses kamera: ' + err.message);
+            }
+        }
+
+        function closeCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            document.getElementById('cameraVideo').classList.add('hidden');
+            document.getElementById('cameraControls').classList.add('hidden');
+            if (!selectedPhotoBlob) {
+                document.getElementById('cameraPlaceholder').classList.remove('hidden');
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.getElementById('cameraCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+
+            canvas.toBlob(blob => {
+                selectedPhotoBlob = blob;
+                const preview = document.getElementById('fotoPreview');
+                preview.src = URL.createObjectURL(blob);
+                preview.classList.remove('hidden');
+                closeCamera();
+            }, 'image/jpeg', 0.85);
+        }
+
+        async function submitKegiatan(e) {
+            e.preventDefault();
+            const tugas = document.getElementById('inputTugas').value.trim();
+            const catatan = document.getElementById('inputCatatan').value.trim();
+            const btn = document.getElementById('btnSubmitKegiatan');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+
+            try {
+                let fotoUrl = null;
+                if (selectedPhotoBlob) {
+                    const fileName = `bukti_${Date.now()}.jpg`;
+                    const { error: uploadError } = await supabaseClient.storage
+                        .from('foto_kegiatan')
+                        .upload(fileName, selectedPhotoBlob, { contentType: 'image/jpeg' });
+
+                    if (!uploadError) {
+                        const { data: urlData } = supabaseClient.storage
+                            .from('foto_kegiatan')
+                            .getPublicUrl(fileName);
+                        fotoUrl = urlData.publicUrl;
+                    }
+                }
+
+                const { error } = await supabaseClient.from('kegiatan').insert([{
+                    pilih_tugas: tugas,
+                    catatan: catatan,
+                    nama_siswa: currentUser.name,
+                    nis: currentUser.nis || null,
+                    foto: fotoUrl,
+                    status: 'Menunggu Verifikasi',
+                    verifikasi_guru: false
+                }]);
+                if (error) throw error;
+
+                document.getElementById('inputTugas').value = '';
+                document.getElementById('inputCatatan').value = '';
+                document.getElementById('inputFotoFile').value = '';
+                document.getElementById('fotoPreview').classList.add('hidden');
+                document.getElementById('cameraPlaceholder').classList.remove('hidden');
+                selectedPhotoBlob = null;
+                showToast('Laporan piket berhasil dikirim!');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal mengirim laporan: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Kirim Laporan';
+            }
+        }
+
+        function populateVerifikasiDropdown(items) {
+            const select = document.getElementById('verifikasiSelectId');
+            if (!select) return;
+
+            const belum = items.filter(k => !k.verifikasi_guru);
+            const sudah = items.filter(k => k.verifikasi_guru);
+
+            const formatOption = k => `<option value="${k.id}">${k.nama_siswa || 'Siswa'} — ${k.pilih_tugas || 'Tugas'} (${k.status || 'Menunggu'})</option>`;
+
+            let html = '<option value="">-- Pilih laporan piket --</option>';
+            if (belum.length > 0) {
+                html += `<optgroup label="⏳ Belum Terverifikasi (${belum.length})">${belum.map(formatOption).join('')}</optgroup>`;
+            }
+            if (sudah.length > 0) {
+                html += `<optgroup label="✅ Sudah Terverifikasi (${sudah.length})">${sudah.map(formatOption).join('')}</optgroup>`;
+            }
+
+            select.innerHTML = html;
+            document.getElementById('verifikasiFotoBox').classList.add('hidden');
+        }
+
+        function previewSelectedVerifikasiFoto(id) {
+            const box = document.getElementById('verifikasiFotoBox');
+            const img = document.getElementById('verifikasiFotoImg');
+            const note = document.getElementById('verifikasiFotoNote');
+            const link = document.getElementById('verifikasiFotoLink');
+
+            const item = allKegiatanItems.find(k => String(k.id) === String(id));
+            if (!item || !item.foto) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            img.src = item.foto;
+            note.textContent = `${item.nama_siswa || 'Siswa'} — ${item.pilih_tugas || ''}`;
+            link.href = item.foto;
+            box.classList.remove('hidden');
+        }
+
+        async function submitVerifikasiGuru(e) {
+            e.preventDefault();
+            const id = document.getElementById('verifikasiSelectId').value;
+            const status = document.getElementById('verifikasiStatus').value;
+            const catatanGuru = document.getElementById('inputCatatanGuru').value.trim();
+            const btn = document.getElementById('btnSubmitVerifikasi');
+
+            if (!id) return;
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                const isVerified = status === 'Terverifikasi Bersih';
+                const noteWithVerifier = catatanGuru
+                    ? `${catatanGuru} (Oleh: ${currentUser.name})`
+                    : `Oleh: ${currentUser.name}`;
+                const { error } = await supabaseClient
+                    .from('kegiatan')
+                    .update({
+                        verifikasi_guru: isVerified,
+                        status: status,
+                        catatan_guru: noteWithVerifier
+                    })
+                    .eq('id', id);
+                if (error) throw error;
+
+                document.getElementById('inputCatatanGuru').value = '';
+                showToast(`Status diperbarui: ${status}`);
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menyimpan verifikasi: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan';
+            }
+        }
+
+        async function addSiswaAdmin(e) {
+            e.preventDefault();
+            try {
+                const { error } = await supabaseClient.from('siswa').insert([{
+                    NIS: document.getElementById('adminSiswaNis').value.trim(),
+                    nama: document.getElementById('adminSiswaNama').value.trim(),
+                    email: document.getElementById('adminSiswaEmail').value.trim(),
+                    password: 'piket 123'
+                }]);
+                if (error) throw error;
+                e.target.reset();
+                showToast('Akun siswa baru berhasil ditambahkan!');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menambah siswa: ' + err.message);
+            }
+        }
+
+        async function addGuruAdmin(e) {
+            e.preventDefault();
+            try {
+                const { error } = await supabaseClient.from('guru').insert([{
+                    NIP: document.getElementById('adminGuruNip').value.trim(),
+                    nama_guru: document.getElementById('adminGuruNama').value.trim(),
+                    jabatan: document.getElementById('adminGuruJabatan').value.trim(),
+                    email: document.getElementById('adminGuruEmail').value.trim(),
+                    password: 'piket 123'
+                }]);
+                if (error) throw error;
+                e.target.reset();
+                showToast('Akun guru baru berhasil ditambahkan!');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menambah guru: ' + err.message);
+            }
+        }
+
+        function renderAdminAccountLists(siswa, guru) {
+            const sBody = document.getElementById('adminSiswaList');
+            const gBody = document.getElementById('adminGuruList');
+            if (sBody) {
+                sBody.innerHTML = siswa.map(s => `
+                    <tr class="hover:bg-indigo-50/40">
+                        <td class="py-2.5 px-4 font-mono text-slate-500">${s.NIS || '-'}</td>
+                        <td class="py-2.5 px-4 font-medium text-slate-800">${s.nama || '-'}</td>
+                        <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="editSiswaAdmin(${s.id}, '${(s.NIS || '').replace(/'/g, "\\'")}', '${(s.nama || '').replace(/'/g, "\\'")}', '${(s.email || '').replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 text-[11px] font-semibold">Edit</button>
+                            <button onclick="deleteSiswaAdmin(${s.id}, '${(s.nama || '').replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold">Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            if (gBody) {
+                gBody.innerHTML = guru.map(g => `
+                    <tr class="hover:bg-indigo-50/40">
+                        <td class="py-2.5 px-4 font-medium text-slate-800">${g.nama_guru || '-'}</td>
+                        <td class="py-2.5 px-4 text-slate-500">${g.jabatan || '-'}</td>
+                        <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="editGuruAdmin(${g.id}, '${(g.nama_guru || '').replace(/'/g, "\\'")}', '${(g.jabatan || '').replace(/'/g, "\\'")}', '${(g.email || '').replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 text-[11px] font-semibold">Edit</button>
+                            <button onclick="deleteGuruAdmin(${g.id}, '${(g.nama_guru || '').replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold">Hapus</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function editSiswaAdmin(id, oldNis, oldNama, oldEmail) {
+            const NIS = prompt('Edit NIS Siswa:', oldNis);
+            if (NIS === null) return;
+            const nama = prompt('Edit Nama Lengkap Siswa:', oldNama);
+            if (nama === null) return;
+            const email = prompt('Edit Email Siswa:', oldEmail);
+            if (email === null) return;
+
+            try {
+                const { error } = await supabaseClient.from('siswa').update({
+                    NIS: NIS.trim(),
+                    nama: nama.trim(),
+                    email: email.trim()
+                }).eq('id', id);
+                if (error) throw error;
+                showToast(`Akun siswa "${nama}" diperbarui!`);
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal mengedit siswa: ' + err.message);
+            }
+        }
+
+        async function editGuruAdmin(id, oldNama, oldJabatan, oldEmail) {
+            const nama_guru = prompt('Edit Nama Guru:', oldNama);
+            if (nama_guru === null) return;
+            const jabatan = prompt('Edit Jabatan Guru:', oldJabatan);
+            if (jabatan === null) return;
+            const email = prompt('Edit Email Guru:', oldEmail);
+            if (email === null) return;
+
+            try {
+                const { error } = await supabaseClient.from('guru').update({
+                    nama_guru: nama_guru.trim(),
+                    jabatan: jabatan.trim(),
+                    email: email.trim()
+                }).eq('id', id);
+                if (error) throw error;
+                showToast(`Akun guru "${nama_guru}" diperbarui!`);
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal mengedit guru: ' + err.message);
+            }
+        }
+
+        async function deleteSiswaAdmin(id, nama) {
+            if (!confirm(`Hapus akun siswa "${nama}"?`)) return;
+            try {
+                const { error } = await supabaseClient.from('siswa').delete().eq('id', id);
+                if (error) throw error;
+                showToast(`Akun siswa "${nama}" dihapus.`);
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menghapus siswa: ' + err.message);
+            }
+        }
+
+        async function deleteGuruAdmin(id, nama) {
+            if (!confirm(`Hapus akun guru "${nama}"?`)) return;
+            try {
+                const { error } = await supabaseClient.from('guru').delete().eq('id', id);
+                if (error) throw error;
+                showToast(`Akun guru "${nama}" dihapus.`);
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menghapus guru: ' + err.message);
+            }
+        }
+
+        async function deleteKegiatanAdmin(id) {
+            if (!confirm('Yakin ingin menghapus laporan kegiatan ini?')) return;
+            try {
+                const { error } = await supabaseClient.from('kegiatan').delete().eq('id', id);
+                if (error) throw error;
+                showToast('Laporan berhasil dihapus.');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menghapus laporan: ' + err.message);
+            }
+        }
+
+        async function setPerluDiperbaiki(id) {
+            try {
+                const { error } = await supabaseClient
+                    .from('kegiatan')
+                    .update({
+                        verifikasi_guru: false,
+                        status: 'Perlu Diperbaiki',
+                        catatan_guru: `Perlu diperbaiki (Oleh: ${currentUser.name})`
+                    })
+                    .eq('id', id);
+                if (error) throw error;
+                showToast('Status diubah menjadi Perlu Diperbaiki');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal mengubah status: ' + err.message);
+            }
+        }
+
+        async function verifikasiKegiatan(id) {
+            try {
+                const { error } = await supabaseClient
+                    .from('kegiatan')
+                    .update({
+                        verifikasi_guru: true,
+                        status: 'Terverifikasi Bersih',
+                        catatan_guru: `Oleh: ${currentUser.name}`
+                    })
+                    .eq('id', id);
+                if (error) throw error;
+                showToast('Laporan berhasil diverifikasi!');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal memverifikasi: ' + err.message);
+            }
+        }
+
+        initRoleUI();
+        loadDashboardData();
+
+        // Live Jam, Menit, Detik & Tanggal
+        function updateLiveClock() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+
+            const navEl = document.getElementById('liveClockNav');
+            if (navEl) navEl.textContent = `${dateStr} • ${timeStr}`;
+
+            const dateEl = document.getElementById('todayDateText');
+            if (dateEl) dateEl.textContent = `${dateStr} • ${timeStr}`;
+        }
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        function quickSelectTugas(val) {
+            const select = document.getElementById('inputTugas');
+            select.value = val;
+            select.focus();
+            showToast(`Tugas dipilih: ${val}`);
+        }
+    </script>
+</body>
+
+</html>
