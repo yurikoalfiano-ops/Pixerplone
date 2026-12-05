@@ -161,9 +161,9 @@
 
     <main id="mainContainer" class="w-full max-w-6xl min-h-[82vh] grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
 
-        <!-- Panel Kiri: Identitas Sekolah, Kelas Exerplone & Kalimat Ajakan -->
+        <!-- Panel Kiri: Identitas Sekolah, Kelas Exerplone & Kalimat Ajakan (Di bawah pada Mobile, Kiri pada Desktop) -->
         <section
-            class="lg:col-span-5 bg-white/80 backdrop-blur-md border border-blue-100 rounded-2xl shadow-lg shadow-blue-200/40 p-6 sm:p-7 flex flex-col justify-between">
+            class="order-2 lg:order-1 lg:col-span-5 bg-white/80 backdrop-blur-md border border-blue-100 rounded-2xl shadow-lg shadow-blue-200/40 p-5 sm:p-7 flex flex-col justify-between">
             <div class="space-y-5">
                 <!-- Logo Sekolah & Logo Kelas -->
                 <div class="flex items-center justify-between gap-3 pb-4 border-b border-blue-100/80">
@@ -203,8 +203,8 @@
                     </p>
                 </div>
 
-                <!-- Poin Ajakan -->
-                <div class="space-y-2.5 pt-1">
+                <!-- Poin Ajakan (Sembunyikan di mobile agar ringkas, tampil di desktop) -->
+                <div class="hidden lg:block space-y-2.5 pt-1">
                     <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 flex items-start gap-3">
                         <div
                             class="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -230,8 +230,8 @@
                     </div>
                 </div>
 
-                <!-- 3 Pilar Kebersihan Exerplone -->
-                <div class="grid grid-cols-3 gap-2.5 pt-2">
+                <!-- 3 Pilar Kebersihan Exerplone (Ringkas di mobile) -->
+                <div class="hidden sm:grid grid-cols-3 gap-2.5 pt-2">
                     <div class="p-3 rounded-xl bg-white border border-blue-100 text-center shadow-sm">
                         <div
                             class="w-7 h-7 mx-auto mb-1 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -274,9 +274,9 @@
             </div>
         </section>
 
-        <!-- Panel Kanan: Form Login -->
+        <!-- Panel Kanan: Form Login (Paling Atas pada Mobile, Kanan pada Desktop) -->
         <section
-            class="lg:col-span-7 bg-white border border-blue-100 rounded-2xl shadow-xl shadow-blue-200/50 p-6 sm:p-8 flex flex-col justify-center">
+            class="order-1 lg:order-2 lg:col-span-7 bg-white border border-blue-100 rounded-2xl shadow-xl shadow-blue-200/50 p-6 sm:p-8 flex flex-col justify-center">
             <!-- Brand Header Pixerplone -->
             <div class="flex items-center gap-3 pb-4 mb-5 border-b border-blue-50">
                 <img src="assets/Logo Rpl SMKN1TGT_.png" alt="Logo Pixerplone"
