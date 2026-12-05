@@ -589,7 +589,8 @@
                     const { data, error } = await supabaseClient
                         .from('guru')
                         .select('id, NIP, nama_guru, jabatan, email, password')
-                        .or(`nama_guru.ilike.${identifier},email.ilike.${identifier}`)
+                        .or(`nama_guru.ilike.%${identifier}%,email.ilike.${identifier}`)
+                        .limit(1)
                         .maybeSingle();
                     if (error) throw error;
                     userRecord = data;
