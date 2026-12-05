@@ -491,13 +491,58 @@
             </div>
         </section>
 
+        <!-- JADWAL PIKET MINGGUAN (Semua Peran; Admin bisa tambah/hapus) -->
+        <section id="jadwalSection" class="bg-white/95 backdrop-blur-sm border border-blue-100 rounded-2xl shadow-lg shadow-blue-200/25 overflow-hidden">
+            <div class="p-5 border-b border-blue-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-blue-600"></i>
+                        Jadwal Piket Mingguan (Senin – Sabtu)
+                    </h3>
+                    <p class="text-xs text-slate-400">Daftar petugas piket kelas Exerplone</p>
+                </div>
+            </div>
+
+            <!-- Form Tambah Jadwal (Khusus Admin) -->
+            <form id="adminJadwalForm" onsubmit="addJadwalAdmin(event)" class="hidden p-4 bg-indigo-50/50 border-b border-indigo-100 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-3">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal / Hari</label>
+                    <input type="date" id="adminJadwalHari" required class="w-full px-3 py-2 text-xs bg-white border border-indigo-200 rounded-xl outline-none focus:border-indigo-400">
+                </div>
+                <div class="sm:col-span-7">
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Petugas & Tugas Piket</label>
+                    <input type="text" id="adminJadwalTugas" required placeholder="Contoh: Senin — Andi & Budi (Sapu & Pel)" class="w-full px-3 py-2 text-xs bg-white border border-indigo-200 rounded-xl outline-none focus:border-indigo-400">
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Tambah</button>
+                </div>
+            </form>
+
+            <div id="jadwalGrid" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <p class="text-xs text-slate-400 col-span-full text-center py-4">Memuat jadwal piket...</p>
+            </div>
+        </section>
+
         <!-- TABEL LAPORAN KEGIATAN (Semua Peran; Siswa hanya melihat status, Guru/Admin bisa verifikasi) -->
         <section id="kegiatanTableSection"
             class="bg-gradient-to-br from-white via-sky-50/30 to-cyan-50/50 backdrop-blur-sm border border-sky-200/70 rounded-2xl shadow-lg shadow-blue-200/25 overflow-hidden">
-            <div class="p-5 border-b border-blue-50 flex items-center justify-between">
+            <div class="p-5 border-b border-blue-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div>
                     <h3 class="text-sm font-bold text-slate-800">Laporan Kegiatan Piket</h3>
                     <p class="text-xs text-slate-400">Daftar laporan kebersihan kelas Exerplone</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="setKegiatanFilter('all')" id="filter-all" class="kegiatan-filter-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold ring-2 ring-offset-1 ring-blue-400 transition">Semua</button>
+                    <button type="button" onclick="setKegiatanFilter('today')" id="filter-today" class="kegiatan-filter-btn px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-medium transition">Hari Ini</button>
+                    <button type="button" onclick="setKegiatanFilter('pending')" id="filter-pending" class="kegiatan-filter-btn px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-medium transition">Menunggu Verifikasi</button>
+                    <button type="button" onclick="setKegiatanFilter('fix')" id="filter-fix" class="kegiatan-filter-btn px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-medium transition">Perlu Diperbaiki</button>
+                    <div class="relative w-full sm:w-52">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <input type="text" id="searchKegiatan" oninput="filterKegiatan(this.value)" placeholder="Cari nama atau tugas..."
+                            class="w-full pl-8 pr-3 py-1.5 text-xs bg-blue-50/50 border border-blue-100 rounded-xl focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 outline-none transition">
+                    </div>
                 </div>
             </div>
             <div class="overflow-x-auto">
@@ -561,6 +606,7 @@
                 document.getElementById('welcomeSubtitle').textContent = 'Kelola akun siswa, guru, statistik sistem, dan laporan piket.';
                 document.getElementById('laporSection').classList.add('hidden');
                 document.getElementById('adminSection').classList.remove('hidden');
+                document.getElementById('adminJadwalForm').classList.remove('hidden');
                 document.getElementById('kegiatanTableSection').classList.remove('hidden');
             }
             lucide.createIcons();
@@ -574,17 +620,19 @@
         // 3. Muat Data dari Supabase
         async function loadDashboardData() {
             try {
-                const [siswaRes, guruRes, kegiatanRes, adminRes] = await Promise.all([
+                const [siswaRes, guruRes, kegiatanRes, adminRes, jadwalRes] = await Promise.all([
                     supabaseClient.from('siswa').select('id, NIS, nama, email').order('id'),
                     supabaseClient.from('guru').select('id, nama_guru, jabatan, email').order('id'),
                     supabaseClient.from('kegiatan').select('*').order('id', { ascending: false }),
-                    supabaseClient.from('admin').select('id')
+                    supabaseClient.from('admin').select('id'),
+                    supabaseClient.from('jadwal').select('*').order('hari', { ascending: true })
                 ]);
 
                 const siswa = siswaRes.data || [];
                 const guru = guruRes.data || [];
                 const kegiatan = kegiatanRes.data || [];
                 const admin = adminRes.data || [];
+                const jadwal = jadwalRes.data || [];
 
                 allKegiatanItems = kegiatan;
                 if (currentUser.role === 'admin') {
@@ -596,6 +644,7 @@
                 }
                 populateVerifikasiDropdown(kegiatan);
                 renderKegiatan(kegiatan);
+                renderJadwal(jadwal);
             } catch (err) {
                 console.error('Gagal memuat dashboard:', err.message);
             }
@@ -603,13 +652,42 @@
 
         let allKegiatanItems = [];
 
+        let activeKegiatanFilter = 'all';
+
+        function setKegiatanFilter(type) {
+            activeKegiatanFilter = type;
+            document.querySelectorAll('.kegiatan-filter-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-offset-1', 'ring-blue-400', 'font-bold');
+            });
+            const activeBtn = document.getElementById(`filter-${type}`);
+            if (activeBtn) activeBtn.classList.add('ring-2', 'ring-offset-1', 'ring-blue-400', 'font-bold');
+
+            const query = (document.getElementById('searchKegiatan')?.value || '').toLowerCase();
+            filterKegiatan(query);
+        }
+
         function filterKegiatan(query) {
             const q = query.toLowerCase();
-            const filtered = allKegiatanItems.filter(k =>
-                (k.nama_siswa && k.nama_siswa.toLowerCase().includes(q)) ||
-                (k.pilih_tugas && k.pilih_tugas.toLowerCase().includes(q)) ||
-                (k.status && k.status.toLowerCase().includes(q))
-            );
+            const todayStr = new Date().toISOString().slice(0, 10);
+
+            const filtered = allKegiatanItems.filter(k => {
+                const matchQuery = !q ||
+                    (k.nama_siswa && k.nama_siswa.toLowerCase().includes(q)) ||
+                    (k.pilih_tugas && k.pilih_tugas.toLowerCase().includes(q)) ||
+                    (k.status && k.status.toLowerCase().includes(q));
+
+                if (!matchQuery) return false;
+                if (activeKegiatanFilter === 'today') {
+                    return k.created_at && k.created_at.slice(0, 10) === todayStr;
+                }
+                if (activeKegiatanFilter === 'pending') {
+                    return !k.verifikasi_guru && k.status !== 'Perlu Diperbaiki';
+                }
+                if (activeKegiatanFilter === 'fix') {
+                    return k.status === 'Perlu Diperbaiki';
+                }
+                return true;
+            });
             renderKegiatan(filtered);
         }
 
@@ -965,6 +1043,153 @@
                         </td>
                     </tr>
                 `).join('');
+            }
+        }
+
+        let jadwalDataCache = [
+            { id: 'def-1', hariLabel: 'Senin', siswa: 'Andi Suryono & Budi Santoso', guru: 'Suryadi & Rahmawati' },
+            { id: 'def-2', hariLabel: 'Selasa', siswa: 'Citra Lestari & Dewi Maharani', guru: 'Budi Hartono & Siti Aminah' },
+            { id: 'def-3', hariLabel: 'Rabu', siswa: 'Eko Prasetyo & Fajar Ramadhan', guru: 'Dedi Mulyadi & Endang Lestari' },
+            { id: 'def-4', hariLabel: 'Kamis', siswa: 'Gita Gutawa & Hadi Sucipto', guru: 'Feri Irawan & Ratna Sari' },
+            { id: 'def-5', hariLabel: 'Jumat', siswa: 'Intan Permata & Joko Widodo', guru: 'Agus Salim & Maya Sofia' }
+        ];
+
+        function checkDailyAccess() {
+            if (currentUser.role === 'admin') return { allowed: true };
+            const day = new Date().getDay(); // 0=Minggu, 1=Senin..4=Kamis, 5=Jumat, 6=Sabtu
+            if (day === 0 || day === 5 || day === 6) {
+                return { allowed: true, reason: 'Hari Jumat–Minggu terbuka untuk semua.' };
+            }
+            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const todayName = dayNames[day];
+            const todayEntry = jadwalDataCache.find(d => d.hariLabel === todayName);
+            if (!todayEntry) return { allowed: true };
+
+            const userNameLower = (currentUser.name || '').toLowerCase();
+            const assignedText = currentUser.role === 'siswa' ? todayEntry.siswa : todayEntry.guru;
+            const isAssigned = assignedText.toLowerCase().includes(userNameLower);
+
+            return {
+                allowed: isAssigned,
+                todayName,
+                assignedText
+            };
+        }
+
+        function applyDailyAccessUI() {
+            const access = checkDailyAccess();
+            if (!access.allowed) {
+                if (currentUser.role === 'siswa') {
+                    const lapor = document.getElementById('laporSection');
+                    lapor.innerHTML = `
+                        <div class="text-center py-6 space-y-2">
+                            <p class="text-sm font-bold text-slate-800">Hari ini (${access.todayName}) bukan jadwal piket Anda</p>
+                            <p class="text-xs text-slate-500">Petugas piket hari ${access.todayName}: <strong>${access.assignedText}</strong></p>
+                            <p class="text-[11px] text-blue-600">Semua siswa dapat mengirim laporan pada hari Jumat, Sabtu, dan Minggu.</p>
+                        </div>
+                    `;
+                } else if (currentUser.role === 'guru') {
+                    const verif = document.getElementById('guruVerifikasiSection');
+                    verif.innerHTML = `
+                        <div class="text-center py-4 space-y-1.5">
+                            <p class="text-sm font-bold text-slate-800">Hari ini (${access.todayName}) bukan jadwal verifikasi Anda</p>
+                            <p class="text-xs text-slate-500">Guru verifikator hari ${access.todayName}: <strong>${access.assignedText}</strong></p>
+                            <p class="text-[11px] text-emerald-600">Semua guru dapat memverifikasi pada hari Jumat, Sabtu, dan Minggu.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function renderJadwal(items) {
+            const grid = document.getElementById('jadwalGrid');
+            if (!grid) return;
+
+            if (items.length === 0) {
+                grid.innerHTML = jadwalDataCache.map((d, idx) => `
+                    <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-extrabold text-blue-600 uppercase tracking-wide">${d.hariLabel}</p>
+                            ${currentUser.role === 'admin' ? `<button onclick="editDefaultJadwal(${idx})" class="text-[11px] text-indigo-600 hover:underline font-semibold">Edit</button>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-700"><span class="font-semibold">Siswa:</span> ${d.siswa}</p>
+                        <p class="text-xs text-emerald-700"><span class="font-semibold">Guru:</span> ${d.guru}</p>
+                    </div>
+                `).join('');
+                applyDailyAccessUI();
+                return;
+            }
+            grid.innerHTML = items.map(j => {
+                const tgl = j.hari ? new Date(j.hari).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+                return `
+                    <div class="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-blue-600">${tgl}</p>
+                            <p class="text-xs text-slate-700 mt-1">${j.tugas || '-'}</p>
+                        </div>
+                        ${currentUser.role === 'admin' ? `
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="editJadwalAdmin(${j.id}, '${j.hari || ''}', '${(j.tugas || '').replace(/'/g, "\\'")}')" class="text-[11px] text-indigo-600 hover:underline font-semibold">Edit</button>
+                            <button onclick="deleteJadwalAdmin(${j.id})" class="text-[11px] text-rose-500 hover:text-rose-700 font-semibold">Hapus</button>
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+            applyDailyAccessUI();
+        }
+
+        function editDefaultJadwal(idx) {
+            const item = jadwalDataCache[idx];
+            const newSiswa = prompt(`Edit Siswa Piket (${item.hariLabel}):`, item.siswa);
+            if (newSiswa === null) return;
+            const newGuru = prompt(`Edit Guru Verifikator (${item.hariLabel}):`, item.guru);
+            if (newGuru === null) return;
+            jadwalDataCache[idx].siswa = newSiswa.trim();
+            jadwalDataCache[idx].guru = newGuru.trim();
+            renderJadwal([]);
+            showToast(`Jadwal ${item.hariLabel} diperbarui!`);
+        }
+
+        async function editJadwalAdmin(id, oldHari, oldTugas) {
+            const hari = prompt('Edit Tanggal (YYYY-MM-DD):', oldHari);
+            if (hari === null) return;
+            const tugas = prompt('Edit Petugas & Tugas:', oldTugas);
+            if (tugas === null) return;
+            try {
+                const { error } = await supabaseClient.from('jadwal').update({ hari: hari.trim(), tugas: tugas.trim() }).eq('id', id);
+                if (error) throw error;
+                showToast('Jadwal diperbarui!');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal mengedit jadwal: ' + err.message);
+            }
+        }
+
+        async function addJadwalAdmin(e) {
+            e.preventDefault();
+            try {
+                const { error } = await supabaseClient.from('jadwal').insert([{
+                    hari: document.getElementById('adminJadwalHari').value,
+                    tugas: document.getElementById('adminJadwalTugas').value.trim()
+                }]);
+                if (error) throw error;
+                e.target.reset();
+                showToast('Jadwal piket berhasil ditambahkan!');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menambah jadwal: ' + err.message);
+            }
+        }
+
+        async function deleteJadwalAdmin(id) {
+            if (!confirm('Hapus jadwal piket ini?')) return;
+            try {
+                const { error } = await supabaseClient.from('jadwal').delete().eq('id', id);
+                if (error) throw error;
+                showToast('Jadwal dihapus.');
+                loadDashboardData();
+            } catch (err) {
+                alert('Gagal menghapus jadwal: ' + err.message);
             }
         }
 

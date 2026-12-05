@@ -524,7 +524,8 @@
         function fillDemoAccount(value) {
             if (!value) return;
             document.getElementById('identifier').value = value;
-            document.getElementById('password').value = 'piket 123';
+            const firstName = value.trim().split(/\s+/)[0].toLowerCase();
+            document.getElementById('password').value = `${firstName}123`;
             hideAlert();
         }
 
