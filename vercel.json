@@ -1,3 +1,8 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/dashboard-siswa", "destination": "/index.html" },
+    { "source": "/dashboard-guru", "destination": "/index.html" },
+    { "source": "/dashboard-admin", "destination": "/index.html" }
+  ]
 }

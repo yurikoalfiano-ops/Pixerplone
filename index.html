@@ -5,12 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pixerplone — Dashboard Piket Kelas Exerplone | SMKN 1 Tanah Grogot</title>
-    <link rel="icon" type="image/png"
-        href="assets/Logo Rpl SMKN1TGT_.png">
+    <link rel="icon" type="image/png" href="assets/Logo Rpl SMKN1TGT_.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap"
+        rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -49,19 +50,23 @@
             background: linear-gradient(to right, #10b981, #14b8a6, #06b6d4) !important;
             box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.25) !important;
         }
+
         body.theme-guru #kegiatanTableSection {
             background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 55%, #d1fae5 100%) !important;
             border-color: #a7f3d0 !important;
         }
+
         body.theme-guru .text-blue-600,
         body.theme-guru .text-blue-700 {
             color: #059669 !important;
         }
+
         body.theme-guru .bg-blue-50,
         body.theme-guru .bg-blue-50\/80,
         body.theme-guru .bg-blue-50\/60 {
             background-color: #ecfdf5 !important;
         }
+
         body.theme-guru .border-blue-100,
         body.theme-guru .border-blue-200 {
             border-color: #a7f3d0 !important;
@@ -72,14 +77,22 @@
             background: linear-gradient(to right, #6366f1, #8b5cf6, #3b82f6) !important;
             box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.25) !important;
         }
+
         body.theme-admin #kegiatanTableSection {
             background: linear-gradient(135deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%) !important;
             border-color: #c7d2fe !important;
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .animate-fade-up {
@@ -87,8 +100,15 @@
         }
 
         @keyframes floatEmoji {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-14px) rotate(6deg); }
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-14px) rotate(6deg);
+            }
         }
 
         .floating-emoji {
@@ -110,7 +130,8 @@
     <div class="floating-emoji text-3xl top-1/2 right-6" style="animation-delay: 2.8s;">🪣</div>
 
     <!-- Toast Notification -->
-    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-xl flex items-center gap-2.5 animate-fade-up">
+    <div id="toastBox"
+        class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-xl flex items-center gap-2.5 animate-fade-up">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
         <span id="toastMsg">Berhasil!</span>
     </div>
@@ -119,15 +140,17 @@
     <header class="bg-white/85 backdrop-blur-md border-b border-blue-100 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <img src="assets/logo skansa.jpg"
-                    alt="Logo Sekolah" class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-blue-100">
-                <img src="assets/Logo Rpl SMKN1TGT_.png"
-                    alt="Logo Exerplone"
+                <img src="assets/logo skansa.jpg" alt="Logo Sekolah"
+                    class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-blue-100">
+                <img src="assets/Logo Rpl SMKN1TGT_.png" alt="Logo Exerplone"
                     class="w-9 h-9 rounded-lg object-contain bg-white p-0.5 border border-blue-100">
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <h1 style="font-family: 'Outfit', sans-serif;" class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 bg-clip-text text-transparent drop-shadow-sm leading-tight">Pixerplone<span class="text-cyan-500">.</span></h1>
-                        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-bold tracking-wider uppercase">RPL</span>
+                        <h1 style="font-family: 'Outfit', sans-serif;"
+                            class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-blue-600 via-cyan-500 to-teal-400 bg-clip-text text-transparent drop-shadow-sm leading-tight">
+                            Pixerplone<span class="text-cyan-500">.</span></h1>
+                        <span
+                            class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-bold tracking-wider uppercase">RPL</span>
                     </div>
                     <div class="w-10 h-0.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 my-0.5"></div>
                     <p class="text-[11px] text-slate-500">SMKN 1 Tanah Grogot • Exerplone</p>
@@ -135,7 +158,8 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50/80 border border-blue-100 text-xs font-mono text-blue-700">
+                <div
+                    class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50/80 border border-blue-100 text-xs font-mono text-blue-700">
                     <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-500"></i>
                     <span id="liveClockNav">--:--:--</span>
                 </div>
@@ -158,14 +182,17 @@
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6 relative z-10 animate-fade-up">
 
         <!-- Welcome Banner (Vibrant Baby Blue Gradient) -->
-        <section class="hero-banner relative overflow-hidden bg-gradient-to-r from-blue-500 via-sky-500 to-cyan-400 rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-300/40 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section
+            class="hero-banner relative overflow-hidden bg-gradient-to-r from-blue-500 via-sky-500 to-cyan-400 rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-300/40 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="relative z-10">
                 <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                    <span id="dashboardTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold border border-white/30">
+                    <span id="dashboardTag"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold border border-white/30">
                         <i data-lucide="sparkles" class="w-3 h-3"></i>
                         Dashboard Siswa
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white text-[11px] font-medium">
+                    <span
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-white text-[11px] font-medium">
                         <i data-lucide="calendar" class="w-3 h-3"></i>
                         <span id="todayDateText">Hari Ini</span>
                     </span>
@@ -174,25 +201,30 @@
                     Halo, <span id="welcomeName">Pengguna</span>! 👋
                 </h2>
                 <p id="welcomeSubtitle" class="text-xs sm:text-sm text-blue-50 mt-1.5 max-w-xl">
-                    Yuk jaga kebersihan kelas Exerplone! Pilih tugas piketmu, ambil foto bukti, dan kirim laporan hari ini.
+                    Yuk jaga kebersihan kelas Exerplone! Pilih tugas piketmu, ambil foto bukti, dan kirim laporan hari
+                    ini.
                 </p>
             </div>
-            <button onclick="loadDashboardData()" class="relative z-10 px-4 py-2.5 rounded-2xl bg-white text-blue-600 hover:bg-blue-50 text-xs font-bold shadow-md flex items-center gap-2 self-start sm:self-center transition active:scale-95">
+            <button onclick="loadDashboardData()"
+                class="relative z-10 px-4 py-2.5 rounded-2xl bg-white text-blue-600 hover:bg-blue-50 text-xs font-bold shadow-md flex items-center gap-2 self-start sm:self-center transition active:scale-95">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 <span>Refresh Data</span>
             </button>
         </section>
 
         <!-- FORM LAPOR PIKET (Khusus Siswa & Admin) -->
-        <section id="laporSection" class="bg-gradient-to-br from-white via-blue-50/40 to-sky-50/70 backdrop-blur-md border border-blue-200/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-200/30">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-blue-50">
+        <section id="laporSection"
+            class="bg-gradient-to-br from-white via-blue-50/40 to-sky-50/70 backdrop-blur-md border border-blue-200/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-blue-200/30">
+            <div
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-4 border-b border-blue-50">
                 <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
                         <i data-lucide="plus-circle" class="w-5 h-5"></i>
                     </span>
                     Laporkan Kegiatan Piket
                 </h3>
-                <span class="text-[11px] font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 w-fit">
+                <span
+                    class="text-[11px] font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 w-fit">
                     ⚡ Pilih cepat atau isi manual
                 </span>
             </div>
@@ -201,11 +233,21 @@
             <div class="mb-5">
                 <p class="text-[11px] font-semibold text-slate-500 mb-2">Pilihan Cepat Tugas Populer:</p>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="quickSelectTugas('Menyapu Lantai Kelas')" class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-500 hover:text-white text-blue-700 text-xs font-medium border border-blue-100 transition">🧹 Sapu Lantai</button>
-                    <button type="button" onclick="quickSelectTugas('Mengepel Lantai Kelas')" class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-500 hover:text-white text-sky-700 text-xs font-medium border border-sky-100 transition">🪣 Pel Lantai</button>
-                    <button type="button" onclick="quickSelectTugas('Menghapus Papan Tulis')" class="px-3 py-1.5 rounded-full bg-cyan-50 hover:bg-cyan-500 hover:text-white text-cyan-700 text-xs font-medium border border-cyan-100 transition">🧽 Hapus Papan</button>
-                    <button type="button" onclick="quickSelectTugas('Membuang Sampah Kelas')" class="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-500 hover:text-white text-teal-700 text-xs font-medium border border-teal-100 transition">🗑️ Buang Sampah</button>
-                    <button type="button" onclick="quickSelectTugas('Merapikan Meja & Kursi')" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-500 hover:text-white text-indigo-700 text-xs font-medium border border-indigo-100 transition">🪑 Rapikan Meja</button>
+                    <button type="button" onclick="quickSelectTugas('Menyapu Lantai Kelas')"
+                        class="px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-500 hover:text-white text-blue-700 text-xs font-medium border border-blue-100 transition">🧹
+                        Sapu Lantai</button>
+                    <button type="button" onclick="quickSelectTugas('Mengepel Lantai Kelas')"
+                        class="px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-500 hover:text-white text-sky-700 text-xs font-medium border border-sky-100 transition">🪣
+                        Pel Lantai</button>
+                    <button type="button" onclick="quickSelectTugas('Menghapus Papan Tulis')"
+                        class="px-3 py-1.5 rounded-full bg-cyan-50 hover:bg-cyan-500 hover:text-white text-cyan-700 text-xs font-medium border border-cyan-100 transition">🧽
+                        Hapus Papan</button>
+                    <button type="button" onclick="quickSelectTugas('Membuang Sampah Kelas')"
+                        class="px-3 py-1.5 rounded-full bg-teal-50 hover:bg-teal-500 hover:text-white text-teal-700 text-xs font-medium border border-teal-100 transition">🗑️
+                        Buang Sampah</button>
+                    <button type="button" onclick="quickSelectTugas('Merapikan Meja & Kursi')"
+                        class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-500 hover:text-white text-indigo-700 text-xs font-medium border border-indigo-100 transition">🪑
+                        Rapikan Meja</button>
                 </div>
             </div>
             <form onsubmit="submitKegiatan(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -254,23 +296,16 @@
                 <div class="lg:col-span-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-semibold text-slate-600">Kotak Kamera & Preview Bukti</label>
-                        <button type="button" onclick="openCamera()"
-                            class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition">
-                            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-                            <span>Buka Kamera</span>
-                        </button>
                     </div>
 
-                    <!-- Kotak Kamera / Preview -->
-                    <div
-                        class="w-full h-80 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 flex flex-col items-center justify-center overflow-hidden relative">
+                    <!-- Kotak Kamera / Preview (Klik langsung untuk buka kamera) -->
+                    <div onclick="if(!cameraStream && !selectedPhotoBlob) openCamera()"
+                        class="w-full h-80 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 hover:bg-blue-50/70 flex flex-col items-center justify-center overflow-hidden relative cursor-pointer transition">
                         <div id="cameraPlaceholder" class="text-center p-4 space-y-2">
-                            <div
-                                class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
                                 <i data-lucide="camera" class="w-6 h-6"></i>
                             </div>
-                            <p id="fotoStatusText" class="text-xs font-medium text-slate-500">Klik "Buka Kamera" atau
-                                upload foto</p>
+                            <p id="fotoStatusText" class="text-xs font-medium text-slate-500">Klik kotak ini untuk membuka kamera</p>
                         </div>
                         <video id="cameraVideo" autoplay muted playsinline
                             class="hidden w-full h-full object-cover bg-black"></video>
@@ -279,7 +314,12 @@
                     </div>
 
                     <!-- Tombol Kontrol Kamera -->
-                    <div id="cameraControls" class="hidden flex items-center justify-end gap-2">
+                    <div id="cameraControls" class="hidden flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="switchCamera()"
+                            class="sm:hidden px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Putar Kamera</span>
+                        </button>
                         <button type="button" onclick="closeCamera()"
                             class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">
                             Tutup Kamera
@@ -326,12 +366,18 @@
                     </h3>
                     <form onsubmit="addSiswaAdmin(event)" class="space-y-3">
                         <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="adminSiswaNis" required placeholder="NIS (misal: 1011)" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
-                            <input type="text" id="adminSiswaNama" required placeholder="Nama Lengkap" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminSiswaNis" required placeholder="NIS (misal: 1011)"
+                                class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminSiswaNama" required placeholder="Nama Lengkap"
+                                class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
                         </div>
                         <div class="flex gap-3">
-                            <input type="email" id="adminSiswaEmail" required placeholder="Email (misal: budi@piket.com)" class="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Tambah Siswa</button>
+                            <input type="email" id="adminSiswaEmail" required
+                                placeholder="Email (misal: budi@piket.com)"
+                                class="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <button type="submit"
+                                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Tambah
+                                Siswa</button>
                         </div>
                     </form>
                 </div>
@@ -344,14 +390,19 @@
                     </h3>
                     <form onsubmit="addGuruAdmin(event)" class="space-y-3">
                         <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="adminGuruNip" required placeholder="NIP" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
-                            <input type="text" id="adminGuruNama" required placeholder="Nama Guru" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminGuruNip" required placeholder="NIP"
+                                class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminGuruNama" required placeholder="Nama Guru"
+                                class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
                         </div>
                         <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="adminGuruJabatan" required placeholder="Jabatan (misal: Wali Kelas)" class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                            <input type="text" id="adminGuruJabatan" required placeholder="Jabatan (misal: Wali Kelas)"
+                                class="px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
                             <div class="flex gap-2">
-                                <input type="email" id="adminGuruEmail" required placeholder="Email Guru" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">Tambah</button>
+                                <input type="email" id="adminGuruEmail" required placeholder="Email Guru"
+                                    class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
+                                <button type="submit"
+                                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">Tambah</button>
                             </div>
                         </div>
                     </form>
@@ -385,7 +436,8 @@
         </section>
 
         <!-- CONTAINER VERIFIKASI & CATATAN GURU (Khusus Guru & Admin) -->
-        <section id="guruVerifikasiSection" class="hidden bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/60 backdrop-blur-md border border-emerald-200/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-200/25">
+        <section id="guruVerifikasiSection"
+            class="hidden bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/60 backdrop-blur-md border border-emerald-200/70 rounded-3xl p-6 sm:p-8 shadow-xl shadow-emerald-200/25">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-5 flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
                     <i data-lucide="clipboard-check" class="w-5 h-5"></i>
@@ -394,14 +446,16 @@
             </h3>
             <form onsubmit="submitVerifikasiGuru(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 <div class="md:col-span-4">
-                    <label for="verifikasiSelectId" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Laporan Siswa</label>
+                    <label for="verifikasiSelectId" class="block text-xs font-semibold text-slate-600 mb-1.5">Pilih
+                        Laporan Siswa</label>
                     <select id="verifikasiSelectId" required onchange="previewSelectedVerifikasiFoto(this.value)"
                         class="w-full px-3.5 py-2.5 text-sm bg-white border border-emerald-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none cursor-pointer">
                         <option value="">-- Pilih laporan piket --</option>
                     </select>
                 </div>
                 <div class="md:col-span-3">
-                    <label for="verifikasiStatus" class="block text-xs font-semibold text-slate-600 mb-1.5">Keputusan Verifikasi</label>
+                    <label for="verifikasiStatus" class="block text-xs font-semibold text-slate-600 mb-1.5">Keputusan
+                        Verifikasi</label>
                     <select id="verifikasiStatus" required
                         class="w-full px-3.5 py-2.5 text-sm bg-white border border-emerald-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none cursor-pointer">
                         <option value="Terverifikasi Bersih">✓ Terverifikasi Bersih</option>
@@ -409,7 +463,8 @@
                     </select>
                 </div>
                 <div class="md:col-span-3">
-                    <label for="inputCatatanGuru" class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan Guru</label>
+                    <label for="inputCatatanGuru" class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan
+                        Guru</label>
                     <input type="text" id="inputCatatanGuru" placeholder="Contoh: Sudah rapi / Sapu ulang sudut..."
                         class="w-full px-3.5 py-2.5 text-sm bg-white border border-emerald-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none">
                 </div>
@@ -422,12 +477,16 @@
             </form>
 
             <!-- Preview Foto Laporan yang Dipilih -->
-            <div id="verifikasiFotoBox" class="hidden mt-4 p-4 rounded-2xl bg-white/80 border border-emerald-100 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-                <img id="verifikasiFotoImg" src="" alt="Bukti Foto Piket" class="w-full sm:w-64 h-56 object-cover rounded-xl border border-emerald-200 shadow-sm">
+            <div id="verifikasiFotoBox"
+                class="hidden mt-4 p-4 rounded-2xl bg-white/80 border border-emerald-100 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                <img id="verifikasiFotoImg" src="" alt="Bukti Foto Piket"
+                    class="w-full sm:w-64 h-56 object-cover rounded-xl border border-emerald-200 shadow-sm">
                 <div class="text-xs text-slate-600">
                     <p class="font-bold text-slate-800">Bukti Foto Siswa</p>
                     <p id="verifikasiFotoNote" class="text-slate-500 mt-0.5">-</p>
-                    <a id="verifikasiFotoLink" href="#" target="_blank" class="inline-block mt-1.5 text-emerald-600 hover:underline font-semibold">Buka ukuran penuh ↗</a>
+                    <a id="verifikasiFotoLink" href="#" target="_blank"
+                        class="inline-block mt-1.5 text-emerald-600 hover:underline font-semibold">Buka ukuran penuh
+                        ↗</a>
                 </div>
             </div>
         </section>
@@ -479,9 +538,15 @@
 
         // 2. Terapkan Tema & Hak Akses Peran
         function initRoleUI() {
-            document.getElementById('navRoleBadge').textContent = (currentUser.role || 'siswa').toUpperCase();
+            const role = currentUser.role || 'siswa';
+            document.getElementById('navRoleBadge').textContent = role.toUpperCase();
             document.getElementById('navUserName').textContent = currentUser.name || 'Pengguna';
             document.getElementById('welcomeName').textContent = currentUser.name || 'Pengguna';
+
+            // Ubah URL di address bar menjadi /dashboard-siswa, /dashboard-guru, atau /dashboard-admin
+            if (window.location.protocol.startsWith('http')) {
+                window.history.replaceState(null, '', `/dashboard-${role}`);
+            }
 
             if (currentUser.role === 'guru') {
                 document.body.classList.add('theme-guru');
@@ -586,24 +651,24 @@
                     </td>
                     <td class="py-3 px-4 whitespace-nowrap">
                         ${k.verifikasi_guru
-                    ? `<div class="flex items-center justify-between gap-2">
+                        ? `<div class="flex items-center justify-between gap-2">
                         <div>
                             <div class="text-xs text-emerald-600 font-semibold">✓ Terverifikasi</div>
                             ${k.catatan_guru && k.catatan_guru.includes('Oleh: ') ? `<div class="text-[11px] text-slate-500">${k.catatan_guru.split('Oleh: ')[1].replace(')', '')}</div>` : ''}
                         </div>
                         ${(currentUser.role === 'guru' || currentUser.role === 'admin') ? `<button onclick="setPerluDiperbaiki(${k.id})" title="Ubah ke Perlu Diperbaiki" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-medium whitespace-nowrap transition">Perbaiki</button>` : ''}
                        </div>`
-                    : (currentUser.role === 'guru' || currentUser.role === 'admin'
-                        ? `<button onclick="verifikasiKegiatan(${k.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">Verifikasi</button>`
-                        : '<span class="text-xs text-amber-600">Menunggu Guru</span>')
-                }
+                        : (currentUser.role === 'guru' || currentUser.role === 'admin'
+                            ? `<button onclick="verifikasiKegiatan(${k.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">Verifikasi</button>`
+                            : '<span class="text-xs text-amber-600">Menunggu Guru</span>')
+                    }
                     </td>
                     <td class="py-3 px-4">
                         <div class="flex items-center gap-2">
                         ${k.foto
-                    ? `<a href="${k.foto}" target="_blank" class="text-xs text-blue-600 hover:underline font-medium">Lihat Foto ↗</a>`
-                    : '<span class="text-xs text-slate-400">-</span>'
-                }
+                        ? `<a href="${k.foto}" target="_blank" class="text-xs text-blue-600 hover:underline font-medium">Lihat Foto ↗</a>`
+                        : '<span class="text-xs text-slate-400">-</span>'
+                    }
                         ${currentUser.role === 'admin' ? `<button onclick="deleteKegiatanAdmin(${k.id})" class="ml-auto px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold">Hapus</button>` : ''}
                         </div>
                     </td>
@@ -646,11 +711,16 @@
             document.getElementById('cameraPlaceholder').classList.add('hidden');
         }
 
+        let currentFacingMode = 'environment';
+
         async function openCamera() {
             try {
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                }
                 try {
                     cameraStream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: { ideal: 'environment' } },
+                        video: { facingMode: { ideal: currentFacingMode } },
                         audio: false
                     });
                 } catch (_) {
@@ -670,6 +740,11 @@
             } catch (err) {
                 alert('Tidak dapat mengakses kamera: ' + err.message + '. Pastikan izin kamera di browser sudah diaktifkan.');
             }
+        }
+
+        function switchCamera() {
+            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+            openCamera();
         }
 
         function closeCamera() {
